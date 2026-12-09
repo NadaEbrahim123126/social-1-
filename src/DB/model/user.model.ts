@@ -1,0 +1,73 @@
+import mongoose, { HydratedDocument } from "mongoose";
+import { GenderEnum } from "../../common/enum/index.js";
+import { RoleEnum } from "../../common/enum/index.js";
+import { ProviderEnum } from "../../common/enum/index.js";
+import { IUser } from "../../common/interface/index.js";
+
+const userSchema = new mongoose.Schema <IUser>({
+   firstName: {
+    type: String,
+    minLength: 2,
+    maxLength: 25,
+    required: true
+   } ,
+    lastName: {
+    type: String,
+    minLength: 2,
+    maxLength: 25,
+    required: true
+   } ,
+    email: {
+    type: String,
+    unique: true,
+    required: true
+   } ,
+    password: {
+    type: String,
+    required: function(this: any) {
+        return this.provider == ProviderEnum.SYSTEM
+    }
+   } ,
+    phone: {
+    type: String,
+    
+   } , 
+   DOB:Date,
+   confirmEmail:Date,
+   image:String,
+   coverImage:[String],
+   changeCredentialsTime:Date,
+    gender: {
+    type: Number,
+    enum:GenderEnum,
+    default : GenderEnum.MALE,
+   } ,
+   role : {
+    type: Number,
+    enum:RoleEnum,
+    default : RoleEnum.USER,
+   } , 
+
+   provider : {
+    type: Number,
+    enum:ProviderEnum ,
+    default : ProviderEnum.SYSTEM,
+   } , 
+},{
+    timestamps: true,
+    toObject:{virtuals: true},
+    toJSON:{virtuals: true},
+    strict: true,
+    strictQuery: true,
+    autoIndex: true,
+})
+
+userSchema.virtual("username").set(function(value){
+    const [firstName , lastName]= value?.split(" ") || [];
+    this.set({firstName , lastName})
+}).get(function(){
+    return `${this.firstName}  ${this.lastName}`
+})
+
+export const UserModel = mongoose.models.user || mongoose.model<IUser>("User",userSchema)
+export type HUer = HydratedDocument<IUser>
